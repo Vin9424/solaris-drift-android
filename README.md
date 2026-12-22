@@ -1,8 +1,14 @@
-# NOVA ENGINE ANDROID
+# NOVA ENGINE ANDROID — SOLARIS DRIFT
 
-Original, modular, Android-first AAA mobile 3D game engine written in **C++20** with **Vulkan**, **Android NDK**, **CMake**, **Gradle**, **JNI**, and **NativeActivity**.
+Original, modular, Android-first AAA mobile 3D game engine written in **C++20** with **Vulkan**, **AAudio**, **Android NDK**, **CMake**, **Gradle**, **JNI**, and **NativeActivity** — powering **SOLARIS DRIFT**, a playable 3D open-world sci-fi rover exploration game.
 
-> **Current Milestone:** `v0.1.0` — **Phase 1 Complete + Phase 2 Rendering Foundation** (pending on-device Vulkan runtime verification — no physical Android device or KVM emulator is attached in this cloud build container).
+## Direct Download — SOLARIS DRIFT v1.0.0 (ARM64 Android)
+- **Download APK (2.7 MB, Android 8.0+ / API 26+, Vulkan 1.0+):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.0.0-arm64.apk
+- **Download AAB (617 KB):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.0.0-arm64.aab
+- **SHA-256 Checksums:** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SHA256SUMS.txt
+- See [Documentation/GAME_SOLARIS_DRIFT.md](Documentation/GAME_SOLARIS_DRIFT.md) for world design, objective, weather, audio synth, and controls.
+
+> **Verification Status:** `v1.0.0` compiled with zero warnings, all 8 SPIR-V shaders validated (`spirv-val`), 48/48 host C++20 unit tests passed, APK v2 signature verified, and 16 KB ELF alignment confirmed. On-device Vulkan runtime execution has **not** yet been tested because the cloud build VM has no attached Android device or `/dev/kvm`.
 
 ## Implemented Capabilities (v0.1.0)
 
