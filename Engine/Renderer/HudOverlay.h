@@ -13,7 +13,6 @@ struct HudVertex {
     Vec4 color{};
 };
 
-// CPU-side bitmap font atlas generator + 2D quad batcher for Vulkan telemetry HUD
 class HudOverlay {
 public:
     static constexpr u32 kAtlasWidth = 128;
@@ -22,12 +21,15 @@ public:
     static constexpr u32 kGlyphH = 7;
     static constexpr u32 kCellW = 8;
     static constexpr u32 kCellH = 8;
-    static constexpr u32 kCols = 16; // ASCII 32..127 -> 96 glyphs in 16x6 grid
+    static constexpr u32 kCols = 16;
 
     HudOverlay();
 
     void Clear() noexcept;
     void AddRect(f32 x, f32 y, f32 w, f32 h, const Vec4& color);
+    void AddLine(f32 x0, f32 y0, f32 x1, f32 y1, f32 thickness, const Vec4& color);
+    void AddFilledCircle(f32 cx, f32 cy, f32 radius, u32 segments, const Vec4& color);
+    void AddCircleRing(f32 cx, f32 cy, f32 radius, f32 thickness, u32 segments, const Vec4& color);
     void AddText(f32 x, f32 y, f32 scale, const Vec4& color, std::string_view text);
 
     [[nodiscard]] const std::vector<HudVertex>& Vertices() const noexcept { return vertices_; }

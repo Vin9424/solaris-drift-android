@@ -2,13 +2,13 @@
 
 Original, modular, Android-first AAA mobile 3D game engine written in **C++20** with **Vulkan**, **AAudio**, **Android NDK**, **CMake**, **Gradle**, **JNI**, and **NativeActivity** — powering **SOLARIS DRIFT**, a playable 3D open-world sci-fi rover exploration game.
 
-## Direct Download — SOLARIS DRIFT v1.0.0 (ARM64 Android)
-- **Download APK (2.7 MB, Android 8.0+ / API 26+, Vulkan 1.0+):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.0.0-arm64.apk
-- **Download AAB (617 KB):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.0.0-arm64.aab
+## Direct Download — SOLARIS DRIFT v1.1.0 (ARM64 Android)
+- **Download APK (2.0 MB, Android 8.0+ / API 26+, Vulkan 1.0+):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.1.0-arm64.apk
+- **Download AAB (635 KB):** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SolarisDrift-v1.1.0-arm64.aab
 - **SHA-256 Checksums:** https://github.com/Vin9424/solaris-drift-android/raw/main/dist/SHA256SUMS.txt
 - See [Documentation/GAME_SOLARIS_DRIFT.md](Documentation/GAME_SOLARIS_DRIFT.md) for world design, objective, weather, audio synth, and controls.
 
-> **Verification Status:** `v1.0.0` compiled with zero warnings, all 8 SPIR-V shaders validated (`spirv-val`), 48/48 host C++20 unit tests passed, APK v2 signature verified, and 16 KB ELF alignment confirmed. On-device Vulkan runtime execution has **not** yet been tested because the cloud build VM has no attached Android device or `/dev/kvm`.
+> **Verification Status:** `v1.1.0` passed headless **Mesa Vulkan (`lavapipe`) + Khronos Validation Layer (`0 errors, 0 warnings`)**, all 10 SPIR-V shaders validated (`spirv-val`), **150/150** host C++20 unit & placement regression tests, APK v2 signature verification, and 16 KB ELF alignment. Physical Android device touch-UI/AAudio/Mali-Adreno runtime testing is still pending.
 
 ## Implemented Capabilities (v0.1.0)
 

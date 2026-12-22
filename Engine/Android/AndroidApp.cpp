@@ -10,6 +10,18 @@ namespace nova {
 namespace {
 constexpr const char* kTag = "NOVA_APP";
 std::atomic<AndroidEngineApp*> gActiveApp{nullptr};
+std::mutex gEarlyJniMutex;
+struct EarlyJniState {
+    bool hasStorage = false;
+    std::string internalPath;
+    std::string externalPath;
+    bool hasMetrics = false;
+    f32 refreshHz = 60.0f;
+    f32 dpi = 320.0f;
+    i32 sdk = 0;
+    bool hasThermal = false;
+    i32 thermal = 0;
+} gEarlyJni;
 } // namespace
 
 AndroidEngineApp* AndroidEngineApp::ActiveInstance() noexcept {
@@ -20,6 +32,23 @@ AndroidEngineApp::AndroidEngineApp(android_app* app) : app_(app) {
     app_->userData = this;
     app_->onAppCmd = HandleAppCmd;
     app_->onInputEvent = HandleInputEvent;
+    {
+        std::lock_guard<std::mutex> lock(gEarlyJniMutex);
+        if (gEarlyJni.hasMetrics) {
+            deviceInfo_.refreshRateHz = gEarlyJni.refreshHz;
+            deviceInfo_.densityDpi = gEarlyJni.dpi;
+            deviceInfo_.sdkLevel = gEarlyJni.sdk;
+        }
+        if (gEarlyJni.hasThermal) {
+            deviceInfo_.thermalStatus = static_cast<ThermalStatus>(gEarlyJni.thermal);
+        }
+        if (gEarlyJni.hasStorage) {
+            deviceInfo_.internalStoragePath = gEarlyJni.internalPath;
+            deviceInfo_.externalStoragePath = gEarlyJni.externalPath;
+            pendingInternalPath_ = gEarlyJni.internalPath;
+            hasPendingStorage_.store(true, std::memory_order_relaxed);
+        }
+    }
     gActiveApp.store(this, std::memory_order_release);
 
     MemoryTracker::Instance().RegisterLowMemoryCallback([this](i32 trimLevel) {
@@ -314,15 +343,38 @@ JNIEXPORT void JNICALL Java_com_novaengine_app_NovaActivity_nativeOnTrimMemory(J
     if (auto* app = nova::AndroidEngineApp::ActiveInstance()) app->PostTrimMemory(trimLevel);
 }
 JNIEXPORT void JNICALL Java_com_novaengine_app_NovaActivity_nativeOnThermalStatus(JNIEnv*, jobject, jint status) {
-    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) app->SetThermalStatus(status);
+    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) {
+        app->SetThermalStatus(status);
+    } else {
+        std::lock_guard<std::mutex> lock(nova::gEarlyJniMutex);
+        nova::gEarlyJni.hasThermal = true;
+        nova::gEarlyJni.thermal = status;
+    }
 }
 JNIEXPORT void JNICALL Java_com_novaengine_app_NovaActivity_nativeSetDeviceMetrics(
     JNIEnv*, jobject, jfloat refreshRateHz, jfloat densityDpi, jint sdkLevel) {
-    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) app->SetDeviceMetrics(refreshRateHz, densityDpi, sdkLevel);
+    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) {
+        app->SetDeviceMetrics(refreshRateHz, densityDpi, sdkLevel);
+    } else {
+        std::lock_guard<std::mutex> lock(nova::gEarlyJniMutex);
+        nova::gEarlyJni.hasMetrics = true;
+        nova::gEarlyJni.refreshHz = refreshRateHz;
+        nova::gEarlyJni.dpi = densityDpi;
+        nova::gEarlyJni.sdk = sdkLevel;
+    }
 }
 JNIEXPORT void JNICALL Java_com_novaengine_app_NovaActivity_nativeSetStoragePaths(
     JNIEnv* env, jobject, jstring internalPath, jstring externalPath) {
-    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) app->SetStoragePaths(JStringToStd(env, internalPath), JStringToStd(env, externalPath));
+    auto iPath = JStringToStd(env, internalPath);
+    auto ePath = JStringToStd(env, externalPath);
+    if (auto* app = nova::AndroidEngineApp::ActiveInstance()) {
+        app->SetStoragePaths(std::move(iPath), std::move(ePath));
+    } else {
+        std::lock_guard<std::mutex> lock(nova::gEarlyJniMutex);
+        nova::gEarlyJni.hasStorage = true;
+        nova::gEarlyJni.internalPath = std::move(iPath);
+        nova::gEarlyJni.externalPath = std::move(ePath);
+    }
 }
 JNIEXPORT void JNICALL Java_com_novaengine_app_NovaActivity_nativeStartGame(JNIEnv*, jobject) {
     if (auto* app = nova::AndroidEngineApp::ActiveInstance()) app->RequestStartGame();

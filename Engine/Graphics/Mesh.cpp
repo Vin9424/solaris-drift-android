@@ -233,66 +233,88 @@ MeshData GenerateWaterPlaneMesh(f32 worldSize, u32 resolution, f32 waterY) {
 
 MeshData GenerateRoverChassisMesh() {
     MeshData m;
-    const Vec4 bodyMain{0.92f, 0.94f, 0.97f, 1.0f};   // Pearl white chassis
-    const Vec4 accentOrange{0.98f, 0.36f, 0.12f, 1.0f}; // Solar racing stripe
-    const Vec4 darkFrame{0.11f, 0.13f, 0.17f, 1.0f};  // Carbon skid/underbody
-    const Vec4 glass{0.08f, 0.24f, 0.38f, 1.0f};      // Tinted cockpit canopy
+    const Vec4 pearl{0.94f, 0.96f, 0.98f, 1.0f};
+    const Vec4 orange{0.98f, 0.34f, 0.08f, 1.0f};
+    const Vec4 carbon{0.10f, 0.12f, 0.15f, 1.0f};
+    const Vec4 cyan{0.15f, 0.85f, 1.0f, 1.0f};
+    const Vec4 glass{0.05f, 0.16f, 0.28f, 1.0f};
 
-    // Underbody skid plate & main sculpted hull (+Z = forward!)
-    AppendBox(m, {0.0f, 0.08f, 0.0f},  {2.05f, 0.36f, 4.30f}, darkFrame);
-    AppendBox(m, {0.0f, 0.44f, 0.15f}, {2.22f, 0.46f, 3.85f}, bodyMain);
-    // Front sloped hood & racing stripe
-    AppendBox(m, {0.0f, 0.64f, 1.25f}, {1.65f, 0.22f, 1.45f}, accentOrange);
-    AppendBox(m, {0.0f, 0.32f, 2.15f}, {1.90f, 0.26f, 0.38f}, darkFrame); // Bull bar
-    // Cockpit canopy & roof solar panel
-    AppendBox(m, {0.0f, 0.96f, -0.22f}, {1.62f, 0.56f, 1.88f}, glass);
-    AppendBox(m, {0.0f, 1.28f, -0.35f}, {1.44f, 0.10f, 1.55f}, bodyMain);
-    // Rear aero wing + side struts
-    AppendBox(m, {-0.80f, 1.05f, -1.85f}, {0.14f, 0.62f, 0.35f}, darkFrame);
-    AppendBox(m, { 0.80f, 1.05f, -1.85f}, {0.14f, 0.62f, 0.35f}, darkFrame);
-    AppendBox(m, { 0.0f,  1.34f, -1.92f}, {2.10f, 0.12f, 0.48f}, accentOrange);
-    // Wheel arch fenders
-    AppendBox(m, {-1.12f, 0.56f,  1.32f}, {0.34f, 0.20f, 1.10f}, darkFrame);
-    AppendBox(m, { 1.12f, 0.56f,  1.32f}, {0.34f, 0.20f, 1.10f}, darkFrame);
-    AppendBox(m, {-1.12f, 0.56f, -1.32f}, {0.34f, 0.20f, 1.10f}, darkFrame);
-    AppendBox(m, { 1.12f, 0.56f, -1.32f}, {0.34f, 0.20f, 1.10f}, darkFrame);
-
+    // Low-slung aggressive carbon chassis tub & front splitter
+    AppendBox(m, {0.0f, 0.06f, 0.05f}, {2.12f, 0.28f, 4.35f}, carbon);
+    AppendBox(m, {0.0f, -0.02f, 2.28f}, {2.24f, 0.10f, 0.36f}, carbon);
+    // Main sculpted lower side pods & racing belly stripe
+    AppendBox(m, {0.0f, 0.38f, 0.05f}, {2.28f, 0.40f, 3.88f}, pearl);
+    AppendBox(m, {-1.16f, 0.24f, 0.0f}, {0.16f, 0.18f, 2.20f}, orange);
+    AppendBox(m, { 1.16f, 0.24f, 0.0f}, {0.16f, 0.18f, 2.20f}, orange);
+    // Sloped front rally hood + twin hood vents + bullbar
+    AppendMeshTransformed(m, GenerateBoxMesh(1.80f, 0.24f, 1.65f, pearl),
+                          Mat4::Translation({0.0f, 0.56f, 1.25f}) * Mat4::RotationX(0.14f));
+    AppendMeshTransformed(m, GenerateBoxMesh(0.76f, 0.06f, 1.50f, orange),
+                          Mat4::Translation({0.0f, 0.70f, 1.22f}) * Mat4::RotationX(0.14f));
+    AppendBox(m, {0.0f, 0.28f, 2.18f}, {1.88f, 0.18f, 0.26f}, carbon);
+    // Sloped panoramic cockpit canopy + roof solar deck + roll-cage bars
+    AppendMeshTransformed(m, GenerateBoxMesh(1.56f, 0.50f, 1.35f, glass),
+                          Mat4::Translation({0.0f, 0.88f, 0.25f}) * Mat4::RotationX(0.28f));
+    AppendBox(m, {0.0f, 0.94f, -0.45f}, {1.58f, 0.48f, 1.15f}, glass);
+    AppendBox(m, {0.0f, 1.22f, -0.35f}, {1.46f, 0.10f, 1.28f}, carbon);
+    // Roof rally LED lightbar
+    AppendBox(m, {0.0f, 1.28f, 0.22f}, {1.12f, 0.10f, 0.14f}, cyan);
+    // Rear engine deck vents + twin angled rear aero wing
+    AppendMeshTransformed(m, GenerateBoxMesh(1.74f, 0.22f, 1.15f, carbon),
+                          Mat4::Translation({0.0f, 0.72f, -1.35f}) * Mat4::RotationX(-0.18f));
+    AppendBox(m, {-0.76f, 1.02f, -1.86f}, {0.10f, 0.62f, 0.40f}, carbon);
+    AppendBox(m, { 0.76f, 1.02f, -1.86f}, {0.10f, 0.62f, 0.40f}, carbon);
+    AppendMeshTransformed(m, GenerateBoxMesh(2.26f, 0.10f, 0.48f, orange),
+                          Mat4::Translation({0.0f, 1.34f, -1.94f}) * Mat4::RotationX(-0.15f));
+    AppendBox(m, {-1.12f, 1.34f, -1.94f}, {0.08f, 0.28f, 0.56f}, carbon);
+    AppendBox(m, { 1.12f, 1.34f, -1.94f}, {0.08f, 0.28f, 0.56f}, carbon);
+    // Wide flared fenders
+    for (f32 sx : {-1.14f, 1.14f}) {
+        AppendBox(m, {sx, 0.54f,  1.32f}, {0.38f, 0.16f, 1.12f}, carbon);
+        AppendBox(m, {sx, 0.54f, -1.32f}, {0.38f, 0.16f, 1.12f}, carbon);
+    }
+    // Dual exhaust thruster shrouds
+    AppendMeshTransformed(m, GenerateCylinderMesh(0.18f, 0.42f, 10, false, carbon),
+                          Mat4::Translation({-0.44f, 0.26f, -2.14f}) * Mat4::RotationX(kHalfPi));
+    AppendMeshTransformed(m, GenerateCylinderMesh(0.18f, 0.42f, 10, false, carbon),
+                          Mat4::Translation({ 0.44f, 0.26f, -2.14f}) * Mat4::RotationX(kHalfPi));
     m.ComputeBounds();
     return m;
 }
 
 MeshData GenerateWheelMesh(f32 radius, f32 width) {
     MeshData m;
-    const Vec4 tire{0.09f, 0.10f, 0.12f, 1.0f};
-    const Vec4 rim{0.76f, 0.82f, 0.88f, 1.0f};
-    MeshData cyl = GenerateCylinderMesh(radius, width, 12, true, tire);
+    const Vec4 tire{0.07f, 0.08f, 0.10f, 1.0f};
+    const Vec4 rim{0.78f, 0.84f, 0.90f, 1.0f};
+    const Vec4 hub{0.98f, 0.38f, 0.10f, 1.0f};
+    MeshData cyl = GenerateCylinderMesh(radius, width, 14, true, tire);
     AppendMeshTransformed(m, cyl, Mat4::Identity());
-    // Endcap spoke crossbars so wheel rotation is super readable!
-    AppendBox(m, {0, 0, 0}, {width + 0.04f, radius * 1.15f, radius * 0.26f}, rim);
-    AppendBox(m, {0, 0, 0}, {width + 0.04f, radius * 0.26f, radius * 1.15f}, rim);
+    AppendBox(m, {0, 0, 0}, {width + 0.04f, radius * 1.18f, radius * 0.22f}, rim);
+    AppendBox(m, {0, 0, 0}, {width + 0.04f, radius * 0.22f, radius * 1.18f}, rim);
+    AppendBox(m, {0, 0, 0}, {width + 0.08f, radius * 0.38f, radius * 0.38f}, hub);
     m.ComputeBounds();
     return m;
 }
 
 MeshData GeneratePineTreeMesh() {
     MeshData m;
-    MeshData trunk = GenerateCylinderMesh(0.36f, 2.8f, 7, false, {0.36f, 0.23f, 0.14f, 1.0f});
-    AppendMeshTransformed(m, trunk, Mat4::Translation({0, 1.4f, 0}));
-    AppendCone(m, {0, 2.2f, 0}, 2.4f, 3.8f, 8, {0.10f, 0.30f, 0.14f, 1.0f});
-    AppendCone(m, {0, 4.1f, 0}, 1.85f, 3.2f, 8, {0.13f, 0.38f, 0.18f, 1.0f});
-    AppendCone(m, {0, 5.8f, 0}, 1.25f, 2.6f, 8, {0.16f, 0.45f, 0.21f, 1.0f});
+    MeshData trunk = GenerateCylinderMesh(0.36f, 3.2f, 8, false, {0.32f, 0.20f, 0.11f, 1.0f});
+    AppendMeshTransformed(m, trunk, Mat4::Translation({0, 1.6f, 0}));
+    AppendCone(m, {0, 2.1f, 0}, 2.65f, 3.4f, 9, {0.06f, 0.24f, 0.09f, 1.0f});
+    AppendCone(m, {0, 3.8f, 0}, 2.15f, 3.1f, 9, {0.08f, 0.31f, 0.12f, 1.0f});
+    AppendCone(m, {0, 5.4f, 0}, 1.62f, 2.8f, 9, {0.11f, 0.38f, 0.15f, 1.0f});
+    AppendCone(m, {0, 6.9f, 0}, 1.05f, 2.3f, 8, {0.15f, 0.44f, 0.18f, 1.0f});
     m.ComputeBounds();
     return m;
 }
 
 MeshData GenerateRockMesh() {
-    MeshData m = GenerateSphereMesh(1.0f, 8, 5, {0.88f, 0.86f, 0.82f, 1.0f});
-    // Slightly facet vertices deterministically for crisp low-poly boulder silhouette
+    MeshData m = GenerateSphereMesh(1.0f, 9, 6, {0.90f, 0.88f, 0.84f, 1.0f});
     for (std::size_t i = 0; i < m.vertices.size(); ++i) {
         auto& v = m.vertices[i];
-        const f32 wobble = 0.82f + 0.30f * std::fabs(std::sin(v.position.x * 3.1f + v.position.z * 2.7f));
+        const f32 wobble = 0.78f + 0.34f * std::fabs(std::sin(v.position.x * 3.1f + v.position.z * 2.7f));
         v.position = v.position * wobble;
-        if (v.position.y < -0.55f) v.position.y = -0.55f;
+        if (v.position.y < -0.65f) v.position.y = -0.65f;
     }
     m.ComputeBounds();
     return m;
@@ -300,13 +322,60 @@ MeshData GenerateRockMesh() {
 
 MeshData GenerateRelayArchMesh() {
     MeshData m;
-    const Vec4 metal{0.20f, 0.24f, 0.30f, 1.0f};
-    const Vec4 trim{0.45f, 0.56f, 0.66f, 1.0f};
-    AppendBox(m, {-4.8f, 4.8f, 0.0f}, {1.2f, 9.6f, 1.2f}, metal);
-    AppendBox(m, { 4.8f, 4.8f, 0.0f}, {1.2f, 9.6f, 1.2f}, metal);
-    AppendBox(m, { 0.0f, 9.8f, 0.0f}, {11.4f, 1.3f, 1.6f}, trim);
-    AppendBox(m, {-4.8f, 0.4f, 0.0f}, {2.4f, 0.8f, 2.4f}, trim);
-    AppendBox(m, { 4.8f, 0.4f, 0.0f}, {2.4f, 0.8f, 2.4f}, trim);
+    const Vec4 metal{0.24f, 0.29f, 0.36f, 1.0f};
+    const Vec4 lightTrim{0.72f, 0.80f, 0.88f, 1.0f};
+    const Vec4 baseCol{0.15f, 0.19f, 0.25f, 1.0f};
+    // Stepped anchor plinths
+    AppendBox(m, {-5.2f, 0.55f, 0.0f}, {2.8f, 1.1f, 2.8f}, baseCol);
+    AppendBox(m, { 5.2f, 0.55f, 0.0f}, {2.8f, 1.1f, 2.8f}, baseCol);
+    // Inward-angled sci-fi pylons
+    AppendMeshTransformed(m, GenerateBoxMesh(1.15f, 9.6f, 1.35f, metal),
+                          Mat4::Translation({-4.6f, 5.2f, 0.0f}) * Mat4::FromQuat(Quat::FromAxisAngle({0, 0, 1}, -0.14f)));
+    AppendMeshTransformed(m, GenerateBoxMesh(1.15f, 9.6f, 1.35f, metal),
+                          Mat4::Translation({ 4.6f, 5.2f, 0.0f}) * Mat4::FromQuat(Quat::FromAxisAngle({0, 0, 1},  0.14f)));
+    // Stabilizer ribs tilted & attached flush to angled pylons
+    AppendMeshTransformed(m, GenerateBoxMesh(0.46f, 5.2f, 0.72f, lightTrim),
+                          Mat4::Translation({-5.25f, 4.6f, 0.0f}) * Mat4::FromQuat(Quat::FromAxisAngle({0, 0, 1}, -0.14f)));
+    AppendMeshTransformed(m, GenerateBoxMesh(0.46f, 5.2f, 0.72f, lightTrim),
+                          Mat4::Translation({ 5.25f, 4.6f, 0.0f}) * Mat4::FromQuat(Quat::FromAxisAngle({0, 0, 1},  0.14f)));
+    // Crown crossbar & central aperture housing
+    AppendBox(m, {0.0f, 10.0f, 0.0f}, {9.4f, 1.25f, 1.65f}, lightTrim);
+    AppendBox(m, {0.0f, 10.85f, 0.0f}, {4.2f, 0.65f, 2.1f}, baseCol);
+    m.ComputeBounds();
+    return m;
+}
+
+MeshData GenerateSkyscraperMesh() {
+    // Unit-width (1.0), unit-height (1.0) tower template scaled per building
+    MeshData m;
+    const Vec4 glassBase{0.92f, 0.95f, 0.98f, 1.0f};
+    const Vec4 trim{0.42f, 0.48f, 0.56f, 1.0f};
+    const Vec4 accent{0.20f, 0.72f, 0.92f, 1.0f};
+
+    // Podium lobby base
+    AppendBox(m, {0, 0.09f, 0}, {1.10f, 0.18f, 1.10f}, trim);
+    // Main curtain-wall shaft (origin at y=0 base!)
+    AppendBox(m, {0, 0.52f, 0}, {0.96f, 0.80f, 0.96f}, glassBase);
+    // Mid-level skydeck ledge
+    AppendBox(m, {0, 0.58f, 0}, {1.04f, 0.04f, 1.04f}, trim);
+    // Upper recessed tier + glowing cyan crown band + antenna spire
+    AppendBox(m, {0, 0.93f, 0}, {0.82f, 0.12f, 0.82f}, trim);
+    AppendBox(m, {0, 0.90f, 0}, {0.98f, 0.025f, 0.98f}, accent);
+    AppendBox(m, {0, 1.08f, 0}, {0.06f, 0.22f, 0.06f}, trim);
+    m.ComputeBounds();
+    return m;
+}
+
+MeshData GenerateObeliskMesh() {
+    MeshData m;
+    const Vec4 stone{0.82f, 0.54f, 0.34f, 1.0f};
+    const Vec4 darkBand{0.34f, 0.22f, 0.16f, 1.0f};
+    const Vec4 cap{0.95f, 0.74f, 0.26f, 1.0f};
+    AppendBox(m, {0, 0.5f, 0}, {2.6f, 1.0f, 2.6f}, darkBand);
+    AppendBox(m, {0, 3.0f, 0}, {1.8f, 4.4f, 1.8f}, stone);
+    AppendBox(m, {0, 6.4f, 0}, {1.28f, 3.0f, 1.28f}, stone);
+    AppendBox(m, {0, 5.1f, 0}, {1.56f, 0.32f, 1.56f}, cap);
+    AppendCone(m, {0, 7.9f, 0}, 0.92f, 1.8f, 4, cap);
     m.ComputeBounds();
     return m;
 }

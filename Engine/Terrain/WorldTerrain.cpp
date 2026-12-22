@@ -48,11 +48,11 @@ f32 WorldTerrain::SampleHeight(f32 x, f32 z) noexcept {
     const f32 coveCarve = 1.0f - SmoothStep(28.0f, 76.0f, coveDist);
     h -= coveCarve * 9.5f;
 
-    // Small scenic central lake pond on west-north side inside forest
-    const f32 dxPond = x + 56.0f;
-    const f32 dzPond = z + 42.0f;
+    // Small scenic central lake pond on west-north side inside forest (clear of Citadel towers)
+    const f32 dxPond = x + 68.0f;
+    const f32 dzPond = z + 54.0f;
     const f32 pondDist = std::sqrt(dxPond * dxPond + dzPond * dzPond);
-    h -= (1.0f - SmoothStep(12.0f, 28.0f, pondDist)) * 5.2f;
+    h -= (1.0f - SmoothStep(11.0f, 25.0f, pondDist)) * 5.2f;
 
     // Outer coastline drop into the ocean ring
     const f32 coastDrop = SmoothStep(168.0f, 238.0f, r);

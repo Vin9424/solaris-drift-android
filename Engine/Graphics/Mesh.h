@@ -36,6 +36,8 @@ MeshData GenerateWheelMesh(f32 radius, f32 width);
 MeshData GeneratePineTreeMesh();
 MeshData GenerateRockMesh();
 MeshData GenerateRelayArchMesh();
+MeshData GenerateSkyscraperMesh();
+MeshData GenerateObeliskMesh();
 MeshData GenerateCrystalMesh();
 MeshData GenerateRampMesh(f32 halfWidth, f32 halfLength, f32 topHeight);
 MeshData GenerateGliderMesh();

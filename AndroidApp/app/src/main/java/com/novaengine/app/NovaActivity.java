@@ -345,6 +345,8 @@ public class NovaActivity extends NativeActivity {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         uiHandler.postDelayed(this::refreshOverlayState, 400);
+        uiHandler.postDelayed(this::refreshOverlayState, 1200);
+        uiHandler.postDelayed(this::refreshOverlayState, 2400);
     }
 
     @Override

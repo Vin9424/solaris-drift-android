@@ -11,5 +11,6 @@ AndroidApp/assets/shaders/*.spv
 *.a
 .cxx/
 releases/
+test_renders/
 captures/
 .DS_Store

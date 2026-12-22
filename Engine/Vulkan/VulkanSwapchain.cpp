@@ -64,25 +64,28 @@ Result VulkanSwapchain::Create(VulkanContext& ctx, u32 fallbackWidth, u32 fallba
         }
     }
 
+    VkExtent2D logicalExtent{};
     if (caps.currentExtent.width != UINT32_MAX && caps.currentExtent.width > 0) {
-        extent_ = caps.currentExtent;
+        logicalExtent = caps.currentExtent;
     } else {
-        extent_.width = std::clamp(fallbackWidth, caps.minImageExtent.width, caps.maxImageExtent.width);
-        extent_.height = std::clamp(fallbackHeight, caps.minImageExtent.height, caps.maxImageExtent.height);
+        logicalExtent.width = std::clamp(fallbackWidth, caps.minImageExtent.width, caps.maxImageExtent.width);
+        logicalExtent.height = std::clamp(fallbackHeight, caps.minImageExtent.height, caps.maxImageExtent.height);
     }
 
-    // Match Android preTransform directly to avoid compositor blit overhead on Mali/Adreno
+    // Per official Android Vulkan pre-rotation guide:
+    // Swap logicalExtent -> displaySizeIdentity for imageExtent when ROTATE_90 or ROTATE_270!
     VkSurfaceTransformFlagBitsKHR preTransform = caps.currentTransform;
     preRotationRadians_ = 0.0f;
-    logicalWidth_ = extent_.width;
-    logicalHeight_ = extent_.height;
+    logicalWidth_ = logicalExtent.width;
+    logicalHeight_ = logicalExtent.height;
+    extent_ = logicalExtent;
 
     if (preTransform == VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR) {
         preRotationRadians_ = kHalfPi;
-        std::swap(logicalWidth_, logicalHeight_);
+        std::swap(extent_.width, extent_.height);
     } else if (preTransform == VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR) {
         preRotationRadians_ = -kHalfPi;
-        std::swap(logicalWidth_, logicalHeight_);
+        std::swap(extent_.width, extent_.height);
     } else if (preTransform == VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR) {
         preRotationRadians_ = kPi;
     } else {

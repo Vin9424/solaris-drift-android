@@ -59,8 +59,10 @@ if(ANDROID)
     set(NOVA_SHADER_FILES
         "sky.vert"
         "sky.frag"
+        "shadow.vert"
         "pbr_basic.vert"
         "pbr_basic.frag"
+        "terrain.frag"
         "water.vert"
         "water.frag"
         "hud.vert"

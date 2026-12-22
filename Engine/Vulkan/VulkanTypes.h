@@ -34,6 +34,7 @@ struct alignas(16) GlobalUBO {
     Mat4 view;
     Mat4 proj;
     Mat4 viewProj;
+    Mat4 lightViewProj;
     Vec4 cameraPos;   // xyz = pos, w = timeSec
     Vec4 sunDir;      // xyz = dir TO sun, w = fogDensity
     Vec4 sunColor;    // rgb = radiance, w = flags bitfield

@@ -143,6 +143,54 @@ void HudOverlay::AddRect(f32 x, f32 y, f32 w, f32 h, const Vec4& color) {
     vertices_.push_back(v3);
 }
 
+void HudOverlay::AddLine(f32 x0, f32 y0, f32 x1, f32 y1, f32 thickness, const Vec4& color) {
+    const f32 dx = x1 - x0;
+    const f32 dy = y1 - y0;
+    const f32 len = std::sqrt(dx * dx + dy * dy);
+    if (len < 1e-4f) return;
+    const f32 nx = -dy / len * (thickness * 0.5f);
+    const f32 ny =  dx / len * (thickness * 0.5f);
+    const Vec2 uv(1.5f / kAtlasWidth, 1.5f / kAtlasHeight);
+    const HudVertex v0{{x0 + nx, y0 + ny}, uv, color};
+    const HudVertex v1{{x1 + nx, y1 + ny}, uv, color};
+    const HudVertex v2{{x1 - nx, y1 - ny}, uv, color};
+    const HudVertex v3{{x0 - nx, y0 - ny}, uv, color};
+    vertices_.push_back(v0); vertices_.push_back(v1); vertices_.push_back(v2);
+    vertices_.push_back(v0); vertices_.push_back(v2); vertices_.push_back(v3);
+}
+
+void HudOverlay::AddFilledCircle(f32 cx, f32 cy, f32 radius, u32 segments, const Vec4& color) {
+    segments = segments < 8 ? 8 : segments;
+    const Vec2 uv(1.5f / kAtlasWidth, 1.5f / kAtlasHeight);
+    const HudVertex center{{cx, cy}, uv, color};
+    for (u32 i = 0; i < segments; ++i) {
+        const f32 a0 = (static_cast<f32>(i) / segments) * kTwoPi;
+        const f32 a1 = (static_cast<f32>(i + 1) / segments) * kTwoPi;
+        const HudVertex p0{{cx + std::cos(a0) * radius, cy + std::sin(a0) * radius}, uv, color};
+        const HudVertex p1{{cx + std::cos(a1) * radius, cy + std::sin(a1) * radius}, uv, color};
+        vertices_.push_back(center); vertices_.push_back(p0); vertices_.push_back(p1);
+    }
+}
+
+void HudOverlay::AddCircleRing(f32 cx, f32 cy, f32 radius, f32 thickness, u32 segments, const Vec4& color) {
+    segments = segments < 12 ? 12 : segments;
+    const Vec2 uv(1.5f / kAtlasWidth, 1.5f / kAtlasHeight);
+    const f32 rIn = std::max(0.0f, radius - thickness * 0.5f);
+    const f32 rOut = radius + thickness * 0.5f;
+    for (u32 i = 0; i < segments; ++i) {
+        const f32 a0 = (static_cast<f32>(i) / segments) * kTwoPi;
+        const f32 a1 = (static_cast<f32>(i + 1) / segments) * kTwoPi;
+        const f32 c0 = std::cos(a0), s0 = std::sin(a0);
+        const f32 c1 = std::cos(a1), s1 = std::sin(a1);
+        const HudVertex i0{{cx + c0 * rIn,  cy + s0 * rIn},  uv, color};
+        const HudVertex o0{{cx + c0 * rOut, cy + s0 * rOut}, uv, color};
+        const HudVertex o1{{cx + c1 * rOut, cy + s1 * rOut}, uv, color};
+        const HudVertex i1{{cx + c1 * rIn,  cy + s1 * rIn},  uv, color};
+        vertices_.push_back(i0); vertices_.push_back(o0); vertices_.push_back(o1);
+        vertices_.push_back(i0); vertices_.push_back(o1); vertices_.push_back(i1);
+    }
+}
+
 void HudOverlay::AddText(f32 x, f32 y, f32 scale, const Vec4& color, std::string_view text) {
     f32 cx = x;
     f32 cy = y;

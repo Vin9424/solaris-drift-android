@@ -40,15 +40,19 @@ Result VulkanPipeline::CreateGraphicsPipeline(VkDevice device,
                                               const PipelineConfig& config,
                                               VkPipeline& outPipeline) {
     VkPipelineShaderStageCreateInfo stages[2]{};
+    u32 stageCount = 1;
     stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
     stages[0].module = vertModule;
     stages[0].pName = "main";
 
-    stages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-    stages[1].module = fragModule;
-    stages[1].pName = "main";
+    if (fragModule != VK_NULL_HANDLE) {
+        stages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+        stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+        stages[1].module = fragModule;
+        stages[1].pName = "main";
+        stageCount = 2;
+    }
 
     VkPipelineVertexInputStateCreateInfo vertexInput{};
     vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
@@ -98,8 +102,14 @@ Result VulkanPipeline::CreateGraphicsPipeline(VkDevice device,
 
     VkPipelineColorBlendStateCreateInfo cb{};
     cb.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-    cb.attachmentCount = 1;
-    cb.pAttachments = &cbAtt;
+    cb.attachmentCount = (fragModule != VK_NULL_HANDLE) ? 1 : 0;
+    cb.pAttachments = (fragModule != VK_NULL_HANDLE) ? &cbAtt : nullptr;
+
+    if (fragModule == VK_NULL_HANDLE) {
+        rs.depthBiasEnable = VK_TRUE;
+        rs.depthBiasConstantFactor = 1.6f;
+        rs.depthBiasSlopeFactor = 1.8f;
+    }
 
     const VkDynamicState dynStates[2] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
     VkPipelineDynamicStateCreateInfo dyn{};
@@ -109,7 +119,7 @@ Result VulkanPipeline::CreateGraphicsPipeline(VkDevice device,
 
     VkGraphicsPipelineCreateInfo pi{};
     pi.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-    pi.stageCount = 2;
+    pi.stageCount = stageCount;
     pi.pStages = stages;
     pi.pVertexInputState = &vertexInput;
     pi.pInputAssemblyState = &ia;

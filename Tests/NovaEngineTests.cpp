@@ -76,6 +76,26 @@ void TestWorldTerrainAndChunks() {
     EXPECT(world.BoostPads().size() >= 8);
     EXPECT(!world.Props().empty());
 
+    // Verify NO relay is underwater & NO ramp overlaps any relay
+    for (const auto& rel : world.Relays()) {
+        EXPECT(rel.position.y >= WorldTerrain::kWaterLevel + 0.3f);
+        for (const auto& rm : world.Ramps()) {
+            const f32 dx = rel.position.x - rm.center.x;
+            const f32 dz = rel.position.z - rm.center.z;
+            EXPECT(std::sqrt(dx * dx + dz * dz) >= 24.0f);
+        }
+    }
+    // Verify ALL boost pads sit on paved highway/plaza
+    for (const auto& pad : world.BoostPads()) {
+        EXPECT(WorldTerrain::IsOnRoadOrPlaza(pad.position.x, pad.position.z));
+    }
+    // Verify NO skyscraper building stands in water
+    for (const auto& prop : world.Props()) {
+        if (prop.kind == PropKind::Building) {
+            EXPECT(WorldTerrain::SampleHeight(prop.position.x, prop.position.z) > WorldTerrain::kWaterLevel + 0.1f);
+        }
+    }
+
     // Verify ramp height interpolation lifts above flat ground
     const auto& ramp = world.Ramps()[0];
     f32 ry = 0.0f; Vec3 rn;

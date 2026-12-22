@@ -20,7 +20,7 @@ if [[ -z "${GLSLC}" ]]; then
 fi
 
 mkdir -p "${OUT_DIR}"
-for shader in sky.vert sky.frag pbr_basic.vert pbr_basic.frag water.vert water.frag hud.vert hud.frag; do
+for shader in sky.vert sky.frag shadow.vert pbr_basic.vert pbr_basic.frag terrain.frag water.vert water.frag hud.vert hud.frag; do
     echo "[SHADER] ${shader} -> ${shader}.spv"
     "${GLSLC}" --target-env=vulkan1.1 -O "${SHADER_DIR}/${shader}" -o "${OUT_DIR}/${shader}.spv"
     if [[ -x "${SPIRV_VAL}" ]]; then

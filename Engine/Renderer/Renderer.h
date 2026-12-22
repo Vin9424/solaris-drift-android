@@ -73,6 +73,8 @@ public:
 
 private:
     Result CreateDescriptorLayouts();
+    Result CreateShadowResources();
+    void DestroyShadowResources();
     Result CreatePipelines();
     Result CreateFrameResources();
     Result UploadSceneMeshes();
@@ -82,9 +84,10 @@ private:
     Result UploadMesh(const MeshData& data, u32& outMeshId);
 
     void UpdateUniforms(u32 frameIdx, const Vec3& camEye, const Vec3& camTarget, f32 fovDeg);
-    void DrawMeshObject(VkCommandBuffer cmd, u32 meshId, const Mat4& model, const Vec4& color,
+    void DrawMeshObject(VkCommandBuffer cmd, VkPipelineLayout layout, u32 meshId, const Mat4& model, const Vec4& color,
                         f32 metallic, f32 roughness, f32 emissive, f32 facadeGrid,
                         u32& drawCalls, u64& triangles);
+    void RecordShadowPass(VkCommandBuffer cmd, u32 frameIdx);
     void BuildGameHud(u32 frameIdx, const DeviceInfo& deviceInfo, u32 activePointers);
 
     VulkanContext ctx_;
@@ -95,11 +98,27 @@ private:
     VkDescriptorSetLayout hudSetLayout_ = VK_NULL_HANDLE;
     VkDescriptorPool descriptorPool_ = VK_NULL_HANDLE;
 
+    static constexpr u32 kShadowMapSize = 2048;
+    VkImage shadowImage_ = VK_NULL_HANDLE;
+    VkDeviceMemory shadowMemory_ = VK_NULL_HANDLE;
+    VkImageView shadowView_ = VK_NULL_HANDLE;
+    VkSampler shadowSampler_ = VK_NULL_HANDLE;
+    VkRenderPass shadowRenderPass_ = VK_NULL_HANDLE;
+    VkFramebuffer shadowFramebuffer_ = VK_NULL_HANDLE;
+    VkFormat shadowFormat_ = VK_FORMAT_D32_SFLOAT;
+    u64 shadowAllocBytes_ = 0;
+
+    VkPipelineLayout shadowPipelineLayout_ = VK_NULL_HANDLE;
+    VkPipeline shadowPipeline_ = VK_NULL_HANDLE;
+
     VkPipelineLayout skyPipelineLayout_ = VK_NULL_HANDLE;
     VkPipeline skyPipeline_ = VK_NULL_HANDLE;
 
     VkPipelineLayout pbrPipelineLayout_ = VK_NULL_HANDLE;
     VkPipeline pbrPipeline_ = VK_NULL_HANDLE;
+
+    VkPipelineLayout terrainPipelineLayout_ = VK_NULL_HANDLE;
+    VkPipeline terrainPipeline_ = VK_NULL_HANDLE;
 
     VkPipelineLayout waterPipelineLayout_ = VK_NULL_HANDLE;
     VkPipeline waterPipeline_ = VK_NULL_HANDLE;
@@ -130,6 +149,8 @@ private:
     u32 pineMeshId_ = 0;
     u32 rockMeshId_ = 0;
     u32 relayArchMeshId_ = 0;
+    u32 skyscraperMeshId_ = 0;
+    u32 obeliskMeshId_ = 0;
     u32 crystalMeshId_ = 0;
     u32 rampMeshId_ = 0;
     u32 gliderMeshId_ = 0;
@@ -144,6 +165,7 @@ private:
     Mat4 proj_ = Mat4::Identity();
     Mat4 viewProj_ = Mat4::Identity();
     Mat4 viewProjCull_ = Mat4::Identity();
+    Mat4 lightViewProj_ = Mat4::Identity();
 
     u32 frameIndex_ = 0;
     u32 windowWidth_ = 1280;
