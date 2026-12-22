@@ -1,0 +1,2 @@
+2eb8715a87dbb347a2b926f96adeb54608f99c5159e3ff80c7f9606bd97ffd9b  dist/SolarisDrift-v1.0.0-arm64.apk
+10747a1f8a94a995c37b3da6c0f057f2c4f43b2ff1bb8fa465cdc5a7de32fbcf  dist/SolarisDrift-v1.0.0-arm64.aab
