@@ -1,0 +1,15 @@
+# Build outputs & local environment
+build-host/
+.gradle/
+**/build/
+local.properties
+AndroidApp/assets/shaders/*.spv
+*.apk
+*.aab
+*.so
+*.o
+*.a
+.cxx/
+releases/
+captures/
+.DS_Store
